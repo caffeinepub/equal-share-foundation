@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import {
   ArrowRight,
@@ -9,6 +10,8 @@ import {
   CheckCircle,
   ChevronDown,
   Copy,
+  DollarSign,
+  ExternalLink,
   Globe,
   Heart,
   Loader2,
@@ -18,6 +21,7 @@ import {
   MessageCircle,
   Phone,
   Shield,
+  Smartphone,
   Star,
   Users,
   X,
@@ -143,6 +147,467 @@ function CauseCard({
   );
 }
 
+// ─── Quick Donate Component ───────────────────────────────────────────────────
+const PRESET_AMOUNTS = [100, 500, 1000, 2000, 5000, 10000];
+
+function QuickDonate() {
+  const [selectedAmount, setSelectedAmount] = useState<number>(500);
+  const [customAmount, setCustomAmount] = useState("");
+
+  const finalAmount = customAmount
+    ? Math.max(1, Number(customAmount) || 0)
+    : selectedAmount;
+
+  const handleEasyPaisa = () => {
+    const amount = finalAmount || 500;
+    // Try deep link first
+    const deepLink = `easypaisa://send?mobile=03048100500&amount=${amount}`;
+    window.location.href = deepLink;
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.6 }}
+      className="bg-white/10 backdrop-blur-sm rounded-3xl p-6 border border-gold-400/30 mb-8"
+    >
+      {/* Heading */}
+      <div className="text-center mb-6">
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold-400/20 border border-gold-400/40 mb-3">
+          <Smartphone className="w-4 h-4 text-gold-300" />
+          <span className="text-gold-300 text-sm font-semibold">
+            Quick Donate
+          </span>
+        </div>
+        <h3 className="font-display text-white font-bold text-2xl mb-1">
+          Jaldi Donate Karein
+        </h3>
+        <p className="urdu text-white/80 text-base">جلدی عطیہ دیں</p>
+      </div>
+
+      {/* Preset Amount Grid */}
+      <div className="grid grid-cols-3 gap-3 mb-5" data-ocid="donate.panel">
+        {PRESET_AMOUNTS.map((amount) => (
+          <button
+            key={amount}
+            type="button"
+            onClick={() => {
+              setSelectedAmount(amount);
+              setCustomAmount("");
+            }}
+            data-ocid="donate.toggle"
+            className={`py-3 px-2 rounded-xl font-bold text-sm transition-all duration-200 border-2 ${
+              selectedAmount === amount && !customAmount
+                ? "border-gold-400 bg-gold-400/25 text-gold-300 scale-105 shadow-lg shadow-gold-400/20"
+                : "border-white/20 bg-white/5 text-white/80 hover:border-gold-400/50 hover:bg-white/10"
+            }`}
+          >
+            <span className="block text-xs text-white/50 mb-0.5">PKR</span>
+            {amount.toLocaleString()}
+          </button>
+        ))}
+      </div>
+
+      {/* Custom Amount */}
+      <div className="mb-5">
+        <Label className="text-white/70 text-xs mb-2 block">
+          Ya apni marzi ki raqam likhein / یا اپنی مرضی کی رقم لکھیں
+        </Label>
+        <Input
+          type="number"
+          value={customAmount}
+          onChange={(e) => {
+            setCustomAmount(e.target.value);
+            setSelectedAmount(0);
+          }}
+          placeholder="Custom amount (PKR)"
+          min="1"
+          data-ocid="donate.input"
+          className="bg-white/10 border-white/30 text-white placeholder:text-white/40 focus:border-gold-400"
+        />
+      </div>
+
+      {/* Selected Amount Display */}
+      <div className="text-center mb-5 py-3 rounded-2xl bg-white/5 border border-white/10">
+        <p className="text-white/60 text-xs mb-1">
+          Aap donate karenge / آپ عطیہ کریں گے
+        </p>
+        <p className="font-display text-3xl font-bold text-gold-300">
+          PKR {(finalAmount || 500).toLocaleString()}
+        </p>
+      </div>
+
+      {/* EasyPaisa Button */}
+      <button
+        type="button"
+        onClick={handleEasyPaisa}
+        data-ocid="donate.primary_button"
+        className="w-full py-4 rounded-2xl font-bold text-lg text-forest-900 shadow-xl transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]"
+        style={{
+          background:
+            "linear-gradient(135deg, oklch(0.75 0.14 80), oklch(0.82 0.18 75), oklch(0.75 0.14 80))",
+          boxShadow: "0 8px 30px oklch(0.75 0.14 80 / 0.4)",
+        }}
+      >
+        <span className="flex items-center justify-center gap-2">
+          <Smartphone className="w-5 h-5" />
+          EasyPaisa Se Donate Karein
+        </span>
+        <span
+          className="block text-sm font-medium mt-0.5 urdu"
+          style={{ color: "oklch(0.2 0.08 155)" }}
+        >
+          ایزی پیسہ سے عطیہ دیں
+        </span>
+      </button>
+
+      {/* Fallback link */}
+      <p className="text-center mt-3 text-white/40 text-xs">
+        App nahi hai?{" "}
+        <a
+          href="https://easypaisa.com.pk/send-money?mobile=03048100500"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-ocid="donate.link"
+          className="text-gold-300/70 underline hover:text-gold-300 transition-colors"
+        >
+          Website se donate karein
+        </a>
+      </p>
+    </motion.div>
+  );
+}
+
+// ─── Photo Gallery Section ────────────────────────────────────────────────────
+const galleryImages = [
+  {
+    src: "/assets/uploads/images-4--1.jpeg",
+    alt: "Foundation work - community support",
+    span: "col-span-1 row-span-2",
+  },
+  {
+    src: "/assets/uploads/images-5--2.jpeg",
+    alt: "Food distribution for families",
+    span: "col-span-1 row-span-1",
+  },
+  {
+    src: "/assets/uploads/images-3.jpeg",
+    alt: "Children receiving clean water",
+    span: "col-span-1 row-span-1",
+  },
+  {
+    src: "/assets/uploads/images-6--4.jpeg",
+    alt: "Foundation outreach program",
+    span: "col-span-1 row-span-1",
+  },
+  {
+    src: "/assets/uploads/D6L0kz1V4AAziFY-5.jpg",
+    alt: "Mother with child receiving food aid",
+    span: "col-span-1 row-span-1",
+  },
+  {
+    src: "/assets/uploads/106856441-1616133451584-gettyimages-1220094157-AFP_1TH2N0-6.jpeg",
+    alt: "Children waiting in line for aid",
+    span: "col-span-1 row-span-1",
+  },
+];
+
+function PhotoGallery() {
+  return (
+    <section className="py-20 bg-forest-900">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="text-center mb-12"
+        >
+          <span className="inline-block px-4 py-1.5 rounded-full bg-white/10 text-gold-300 text-sm font-semibold mb-3 border border-gold-400/30">
+            Gallery / گیلری
+          </span>
+          <h2 className="font-display text-3xl md:text-4xl font-bold text-white mb-2">
+            Our Work in Action
+          </h2>
+          <p className="urdu text-white/70 text-lg">ہمارا کام</p>
+          <div className="w-16 h-1 bg-gold-400 mx-auto rounded-full mt-4" />
+        </motion.div>
+
+        {/* Masonry-style grid */}
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
+          {galleryImages.map((img, i) => (
+            <motion.div
+              key={img.src}
+              initial={{ opacity: 0, scale: 0.95 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: i * 0.08 }}
+              whileHover={{ scale: 1.02, zIndex: 10 }}
+              className={`relative overflow-hidden rounded-2xl ${
+                i === 0 ? "row-span-2" : ""
+              }`}
+              style={{ aspectRatio: i === 0 ? "3/4" : "4/3" }}
+            >
+              <img
+                src={img.src}
+                alt={img.alt}
+                className="w-full h-full object-cover transition-transform duration-700 hover:scale-110"
+                loading="lazy"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-forest-900/60 via-transparent to-transparent opacity-0 hover:opacity-100 transition-opacity duration-300" />
+            </motion.div>
+          ))}
+        </div>
+
+        <motion.div
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+          className="text-center mt-10"
+        >
+          <p className="urdu text-white/60 text-sm">
+            آپ کے عطیہ سے ہم یہ کام جاری رکھ سکتے ہیں
+          </p>
+          <p className="text-white/50 text-sm mt-1">
+            Your donations make this work possible
+          </p>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
+// ─── International Donate Component ──────────────────────────────────────────
+const intlServices = [
+  {
+    name: "Remitly",
+    tagline: "Send to EasyPaisa wallet directly",
+    urduTagline: "براہ راست EasyPaisa والٹ میں",
+    url: "https://remitly.com/us/send-money/pakistan",
+    emoji: "💙",
+    colorClass: "border-blue-400/40 bg-blue-500/10",
+    badgeClass: "bg-blue-500/20 text-blue-300 border-blue-400/30",
+    btnClass:
+      "bg-blue-500/20 hover:bg-blue-500/30 text-blue-200 border-blue-400/30",
+  },
+  {
+    name: "WorldRemit",
+    tagline: "Direct to EasyPaisa mobile wallet",
+    urduTagline: "موبائل والٹ میں براہ راست",
+    url: "https://www.worldremit.com/en/pakistan",
+    emoji: "💜",
+    colorClass: "border-purple-400/40 bg-purple-500/10",
+    badgeClass: "bg-purple-500/20 text-purple-300 border-purple-400/30",
+    btnClass:
+      "bg-purple-500/20 hover:bg-purple-500/30 text-purple-200 border-purple-400/30",
+  },
+  {
+    name: "Wise",
+    tagline: "Low fee international transfer",
+    urduTagline: "کم فیس میں بین الاقوامی ترسیل",
+    url: "https://wise.com/send#payOut=MOBILE_WALLET",
+    emoji: "💚",
+    colorClass: "border-emerald-400/40 bg-emerald-500/10",
+    badgeClass: "bg-emerald-500/20 text-emerald-300 border-emerald-400/30",
+    btnClass:
+      "bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border-emerald-400/30",
+  },
+  {
+    name: "Western Union",
+    tagline: "Send cash or bank transfer",
+    urduTagline: "نقد یا بینک ٹرانسفر",
+    url: "https://www.westernunion.com/us/en/send-money/app/start",
+    emoji: "💛",
+    colorClass: "border-yellow-400/40 bg-yellow-500/10",
+    badgeClass: "bg-yellow-500/20 text-yellow-300 border-yellow-400/30",
+    btnClass:
+      "bg-yellow-500/20 hover:bg-yellow-500/30 text-yellow-200 border-yellow-400/30",
+  },
+];
+
+function InternationalDonate() {
+  const [copiedIntl, setCopiedIntl] = useState(false);
+
+  const copyIntlNumber = async () => {
+    await navigator.clipboard.writeText("03048100500");
+    setCopiedIntl(true);
+    toast.success("Number copied!");
+    setTimeout(() => setCopiedIntl(false), 2000);
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5 }}
+      className="bg-white/10 backdrop-blur-sm rounded-3xl p-6 border border-white/20 mb-8"
+    >
+      {/* Heading */}
+      <div className="text-center mb-7">
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/20 mb-3">
+          <DollarSign className="w-4 h-4 text-gold-300" />
+          <span className="text-gold-300 text-sm font-semibold">
+            International
+          </span>
+        </div>
+        <h3 className="font-display text-white font-bold text-2xl mb-1">
+          Send from Abroad
+        </h3>
+        <p className="urdu text-white/80 text-base leading-loose">
+          بیرون ملک سے بھیجیں
+        </p>
+        <p className="urdu text-white/60 text-sm mt-2 leading-loose">
+          ڈالر یا کسی بھی کرنسی میں عطیہ بھیجیں — براہ راست ہمارے EasyPaisa
+          اکاؤنٹ میں
+        </p>
+      </div>
+
+      {/* Service Cards 2×2 */}
+      <div className="grid grid-cols-2 gap-3 mb-6" data-ocid="intl.panel">
+        {intlServices.map((svc) => (
+          <motion.div
+            key={svc.name}
+            whileHover={{ y: -3, scale: 1.02 }}
+            transition={{ duration: 0.2 }}
+            className={`rounded-2xl p-4 border flex flex-col gap-3 ${svc.colorClass}`}
+          >
+            <div className="flex items-center gap-2">
+              <span className="text-2xl">{svc.emoji}</span>
+              <div>
+                <p className="font-bold text-white text-sm leading-tight">
+                  {svc.name}
+                </p>
+                <span
+                  className={`text-xs px-2 py-0.5 rounded-full border font-medium ${svc.badgeClass}`}
+                >
+                  Pakistan ✓
+                </span>
+              </div>
+            </div>
+            <div>
+              <p className="text-white/70 text-xs leading-snug">
+                {svc.tagline}
+              </p>
+              <p className="urdu text-white/50 text-xs mt-0.5">
+                {svc.urduTagline}
+              </p>
+            </div>
+            <a
+              href={svc.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-ocid="intl.link"
+              className={`flex items-center justify-center gap-1.5 w-full py-2 rounded-xl text-xs font-semibold border transition-colors ${svc.btnClass}`}
+            >
+              Send Now <ExternalLink className="w-3 h-3" />
+            </a>
+          </motion.div>
+        ))}
+      </div>
+
+      {/* Info Box */}
+      <div className="rounded-2xl p-5 bg-white/5 border border-gold-400/25">
+        <div className="flex items-center gap-2 mb-4">
+          <div className="w-7 h-7 rounded-full bg-gold-400/20 flex items-center justify-center shrink-0">
+            <span className="text-sm">📋</span>
+          </div>
+          <p className="text-gold-300 font-semibold text-sm">
+            Account Details / اکاؤنٹ تفصیلات
+          </p>
+        </div>
+
+        <div className="space-y-2.5 mb-4">
+          {[
+            { label: "Account Number", value: "03048100500", mono: true },
+            { label: "Account Name", value: "Equal Share Foundation" },
+            { label: "Country", value: "Pakistan 🇵🇰" },
+            { label: "Service", value: "EasyPaisa Mobile Wallet" },
+          ].map(({ label, value, mono }) => (
+            <div
+              key={label}
+              className="flex justify-between items-center gap-4"
+            >
+              <span className="text-white/50 text-xs">{label}</span>
+              <span
+                className={`text-white text-xs font-semibold ${mono ? "font-mono tracking-wider" : ""}`}
+              >
+                {value}
+              </span>
+            </div>
+          ))}
+        </div>
+
+        {/* Copy number */}
+        <div className="flex items-center justify-between bg-white/5 rounded-xl px-4 py-3 border border-white/10 mb-4">
+          <span className="font-mono text-white font-bold tracking-widest text-lg">
+            03048100500
+          </span>
+          <button
+            type="button"
+            onClick={copyIntlNumber}
+            data-ocid="intl.button"
+            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors shrink-0"
+            title="Copy number"
+          >
+            {copiedIntl ? (
+              <CheckCircle className="w-4 h-4 text-gold-300" />
+            ) : (
+              <Copy className="w-4 h-4 text-white" />
+            )}
+          </button>
+        </div>
+
+        <div className="space-y-1">
+          <p className="urdu text-white/60 text-xs leading-loose text-right">
+            جب آپ ان سروسز پر جائیں تو &apos;Mobile Wallet&apos; یا
+            &apos;EasyPaisa&apos; سلیکٹ کریں اور یہ نمبر درج کریں
+          </p>
+          <p className="text-white/50 text-xs leading-relaxed">
+            On these services, select &quot;Mobile Wallet&quot; or
+            &quot;EasyPaisa&quot; and enter this number.
+          </p>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+// ─── Donate Tab Switcher ──────────────────────────────────────────────────────
+function DonateTabSwitcher() {
+  return (
+    <Tabs defaultValue="pakistan" className="w-full mb-2">
+      <TabsList
+        className="w-full h-14 mb-6 p-1 rounded-2xl bg-white/10 border border-white/20"
+        data-ocid="donate.tab"
+      >
+        <TabsTrigger
+          value="pakistan"
+          data-ocid="donate.tab"
+          className="flex-1 h-full rounded-xl text-sm font-semibold text-white/70 data-[state=active]:bg-gold-400 data-[state=active]:text-forest-900 data-[state=active]:shadow-md transition-all"
+        >
+          🇵🇰 Pakistan / پاکستان
+        </TabsTrigger>
+        <TabsTrigger
+          value="international"
+          data-ocid="donate.tab"
+          className="flex-1 h-full rounded-xl text-sm font-semibold text-white/70 data-[state=active]:bg-white/20 data-[state=active]:text-white data-[state=active]:shadow-md transition-all"
+        >
+          🌍 International / بیرون ملک
+        </TabsTrigger>
+      </TabsList>
+
+      <TabsContent value="pakistan" className="mt-0">
+        <QuickDonate />
+      </TabsContent>
+
+      <TabsContent value="international" className="mt-0">
+        <InternationalDonate />
+      </TabsContent>
+    </Tabs>
+  );
+}
+
 // ─── Main Component ───────────────────────────────────────────────────────────
 export default function CharityWebsite() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -227,7 +692,7 @@ export default function CharityWebsite() {
 
   const causes = [
     {
-      image: "/assets/generated/cause-children.dim_400x250.jpg",
+      image: "/assets/uploads/images-3.jpeg",
       urduTitle: "بچوں کی مدد",
       englishTitle: "Children Support",
       description:
@@ -236,7 +701,7 @@ export default function CharityWebsite() {
       icon: BookOpen,
     },
     {
-      image: "/assets/generated/cause-elderly.dim_400x250.jpg",
+      image: "/assets/uploads/D6L0kz1V4AAziFY-5.jpg",
       urduTitle: "بزرگوں کی دیکھ بھال",
       englishTitle: "Elderly Care",
       description:
@@ -245,7 +710,7 @@ export default function CharityWebsite() {
       icon: Heart,
     },
     {
-      image: "/assets/generated/cause-families.dim_400x250.jpg",
+      image: "/assets/uploads/images-5--2.jpeg",
       urduTitle: "غریب خاندان",
       englishTitle: "Poor Families",
       description:
@@ -254,7 +719,8 @@ export default function CharityWebsite() {
       icon: Users,
     },
     {
-      image: "/assets/generated/cause-justice.dim_400x250.jpg",
+      image:
+        "/assets/uploads/106856441-1616133451584-gettyimages-1220094157-AFP_1TH2N0-6.jpeg",
       urduTitle: "مظلوم کی آواز",
       englishTitle: "Voice for Oppressed",
       description:
@@ -580,6 +1046,9 @@ export default function CharityWebsite() {
         </div>
       </section>
 
+      {/* ─── Photo Gallery Section ────────────────────────────────────────── */}
+      <PhotoGallery />
+
       {/* ─── Causes Section ──────────────────────────────────────────────── */}
       <section id="causes" className="py-20 bg-background">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
@@ -646,6 +1115,9 @@ export default function CharityWebsite() {
               </p>
             )}
           </motion.div>
+
+          {/* Donate Tab Switcher — Pakistan (EasyPaisa) or International */}
+          <DonateTabSwitcher />
 
           <div className="grid md:grid-cols-2 gap-8">
             {/* EasyPaisa Instructions */}
